@@ -12,6 +12,8 @@ create table if not exists public.items  (id text primary key, data jsonb not nu
 create table if not exists public.custom (id text primary key, data jsonb not null, updated_at timestamptz not null default now());
 create table if not exists public.videos (id text primary key, data jsonb not null, updated_at timestamptz not null default now());
 create table if not exists public.cheers (id text primary key, data jsonb not null, updated_at timestamptz not null default now());
+-- Scholarship leads from the weekly search (written by the scheduled task).
+create table if not exists public.leads  (id text primary key, data jsonb not null, updated_at timestamptz not null default now());
 
 -- 3. Membership checks for the signed-in person (kept in a private schema, not callable from the web).
 create schema if not exists private;
@@ -31,6 +33,7 @@ grant execute on function private.is_member(), private.is_editor() to authentica
 alter table public.members enable row level security;
 alter table public.items   enable row level security;
 alter table public.custom  enable row level security;
+alter table public.leads   enable row level security;
 alter table public.videos  enable row level security;
 alter table public.cheers  enable row level security;
 
@@ -41,7 +44,7 @@ create policy "see own membership" on public.members for select to authenticated
 do $$
 declare t text;
 begin
-  foreach t in array array['items','custom','videos'] loop
+  foreach t in array array['items','custom','videos','leads'] loop
     execute format('drop policy if exists "members read" on public.%I', t);
     execute format('drop policy if exists "editors write" on public.%I', t);
     execute format('create policy "members read" on public.%I for select to authenticated using (private.is_member())', t);
@@ -74,7 +77,7 @@ create policy "editors manage videos" on storage.objects for all to authenticate
 do $$
 declare t text;
 begin
-  foreach t in array array['items','custom','videos','cheers'] loop
+  foreach t in array array['items','custom','videos','cheers','leads'] loop
     begin
       execute format('alter publication supabase_realtime add table public.%I', t);
     exception when duplicate_object then null;

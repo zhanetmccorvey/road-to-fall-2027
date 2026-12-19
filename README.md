@@ -50,6 +50,10 @@ Open the site, type your email, and click the link Supabase emails you. Open the
 - **Badges and rank** (Rookie → Marcher → Squad leader → Section leader → Drum major) come from real progress: FAFSA filed, first email out, audition done, first scholarship won, and so on.
 - **Cheers** from the family pop up in the stands above the field.
 
+## Weekly scholarship search
+
+Once a week a scheduled Claude task searches for new scholarships that fit him (2.0–2.5 GPA, need-based, band and trombone, HBCU, Ohio and Cleveland, History). It checks each one on its official page and skips anything already on the site, expired, or above his GPA with no other path. New finds land in **New leads** on the site. Tap **Add to my list** to track one with the other scholarships, or **Not for me** to hide it. Always open the official link before applying.
+
 ## Good to know
 - **Free Supabase projects pause after about a week with no visits.** If the site stops loading progress, open the Supabase dashboard and click **Restore**. Nothing is lost.
 - **Sign-in emails are limited** to a few per hour on the free plan. If one doesn't arrive, wait and try again; check spam.

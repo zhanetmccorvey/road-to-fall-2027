@@ -92,6 +92,11 @@ ul.items{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .sch .amt{font-family:"Alfa Slab One",serif;font-size:22px;color:var(--org)}
 .sch dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin:0;font-size:14px}
 .sch dt{color:var(--mute)}.sch dd{margin:0}
+.nb{display:inline-block;margin-left:6px;min-width:22px;padding:0 7px;border-radius:999px;background:var(--org);color:var(--orgInk);font-size:13px;text-align:center}
+.lead-card .why{font-size:15px;margin:0}
+.lead-card .acts{display:flex;gap:8px;flex-wrap:wrap}
+.handled{margin-top:16px}
+.handled summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--line)}
 .tag.open{background:var(--ok);color:#fff}.tag.reach{background:var(--gold);color:#1d0f04}.tag.soon{background:var(--blu);color:#fff}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -222,7 +227,7 @@ footer a{color:var(--gold)}
 </div>
 
 <nav><div class="wrap scroll">
-  <a href="#timeline">Timeline</a><a href="#scholarships">Scholarships</a><a href="#schools">Schools and band</a><a href="#audition">Audition video</a><a href="#compare">Compare offers</a><a href="#documents">Documents</a><a href="#essay">Essay</a><a href="#activity">Activity</a>
+  <a href="#timeline">Timeline</a><a href="#scholarships">Scholarships</a><a href="#leads">New leads<span class="nb" id="leadN" hidden></span></a><a href="#schools">Schools and band</a><a href="#audition">Audition video</a><a href="#compare">Compare offers</a><a href="#documents">Documents</a><a href="#essay">Essay</a><a href="#activity">Activity</a>
 </div></nav>
 
 <main class="wrap">
@@ -255,6 +260,14 @@ footer a{color:var(--gold)}
       <button class="copy">Add scholarship</button>
     </form>
     <div class="grid" id="mineGrid"></div>
+  </section>
+
+  <section id="leads">
+    <h2>New leads</h2>
+    <p class="lead">Every week a search looks for new scholarships that fit him and checks each one on its official page. Leads land here first. Tap <b>Add to my list</b> to track it with the rest, or <b>Not for me</b> to hide it. Always open the official link before applying.</p>
+    <p class="meta" id="leadMeta"></p>
+    <div class="grid" id="leadGrid"></div>
+    <details class="handled" id="leadDone" hidden><summary id="leadDoneT"></summary><div class="grid" id="leadOld"></div></details>
   </section>
 
   <section id="schools">
@@ -400,7 +413,7 @@ const money=n=>"$"+Math.round(n).toLocaleString("en-US");
 const S={};
 const TITLE={};
 TASKS.forEach(t=>TITLE["t-"+t[0]]=t[2]);SCH.forEach(s=>TITLE["s-"+s[0]]=s[2]);DOCS.forEach((d,i)=>TITLE["d-"+i]=d);
-let mode="out",filter="all",C=[],V=[],CH=[],sb=null,subscribed=false,reloadT=null;
+let L=[],mode="out",filter="all",C=[],V=[],CH=[],sb=null,subscribed=false,reloadT=null;
 const FLOOR={dell:2.4,cnow:2.5,uncfno:2.5,naacp:2.5,tmcfcoke:2.5,dst:2.75};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
@@ -581,7 +594,7 @@ function summary(){
  const word=x=>x.id.startsWith("s-")?(STAT.find(s=>s[0]===(x.status||"todo"))||[,"updated"])[1]+(x.status==="won"&&x.amount?" "+money(x.amount):""):x.id.startsWith("c-")?[x.app,x.mail&&"band email "+x.mail.toLowerCase(),x.aud&&"audition "+x.aud.toLowerCase(),x.coa&&"offer entered"].filter(Boolean).join(", ")||"tracker updated":x.id==="g-gpa"?"set to "+(x.gpa??"blank"):x.id==="essay"?"edited":x.id==="avatar"?"switched uniform":(x.status==="done"?"Done":"Reopened");
  const log=[...Object.values(S).filter(x=>x.at&&TITLE[x.id]).map(x=>({at:x.at,by:x.by,text:TITLE[x.id]+": "+word(x),note:x.note})),
   ...V.map(v=>({at:v.at,by:v.by,text:(v.type==="file"?"Uploaded audition video: ":"Added video link: ")+v.label})),
-  ...C.map(c=>({at:c.at,by:c.by,text:"Added scholarship: "+c.name})),...CH.map(c=>({at:c.at,by:c.by,text:"Cheer: "+c.text}))].filter(x=>x.at).sort((a,b)=>b.at-a.at).slice(0,20);
+  ...C.map(c=>({at:c.at,by:c.by,text:"Added scholarship: "+c.name})),...L.filter(l=>/^\d{4}-\d{2}-\d{2}$/.test(l.found||"")).map(l=>({at:pd(l.found).getTime()+43200000,by:"Weekly search",text:"New lead: "+l.name})),...CH.map(c=>({at:c.at,by:c.by,text:"Cheer: "+c.text}))].filter(x=>x.at).sort((a,b)=>b.at-a.at).slice(0,20);
  $("feed").innerHTML=log.length?log.map(x=>`<li><b>${esc(x.by||"Someone")}</b> · ${esc(x.text)}${x.note?` — <i>${esc(x.note)}</i>`:""}<br><small>${new Date(x.at).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</small></li>`).join(""):"<li>No updates yet. Tick the first step above.</li>";
  applyFilter();
  game();
@@ -596,6 +609,28 @@ $("addSch").addEventListener("submit",e=>{e.preventDefault();const name=$("nName
  if(mode!=="db"){needSignIn();return}
  C=[...C,c];renderCustom();summary();e.target.reset();
  put("custom",c.cid,c).catch(saveFail)});
+
+/* weekly search leads */
+function leadCard(l,old){const u=safeUrl(l.url);const due=l.deadline?fmt(pd(l.deadline))+(l.deadline.slice(0,4)!==String(new Date().getFullYear())?", "+l.deadline.slice(0,4):""):(l.deadlineText||"Not posted yet");
+ return `<article class="sch lead-card"><div class="row"><span class="tag">${old?(l.status==="added"?"Added by "+esc(l.decidedBy||"someone"):"Skipped by "+esc(l.decidedBy||"someone")):"Found "+esc(l.found?fmt(pd(l.found)):"this week")}</span></div><h3>${u?`<a href="${esc(u)}">${esc(l.name)}</a>`:esc(l.name)}</h3><div class="amt">${esc(l.amount||"Amount not posted")}</div><dl><dt>Deadline</dt><dd>${esc(due)}</dd><dt>GPA</dt><dd>${esc(l.gpa||"Not listed")}</dd><dt>Who can apply</dt><dd>${esc(l.eligibility||"See official page")}</dd>${l.how?`<dt>How to apply</dt><dd>${esc(l.how)}</dd>`:""}</dl>${l.fit?`<p class="why"><b>Why it fits:</b> ${esc(l.fit)}</p>`:""}${old?"":`<div class="acts"><button class="copy" type="button" data-lead-add="${esc(l.lid)}">Add to my list</button><button class="ghost" type="button" data-lead-skip="${esc(l.lid)}">Not for me</button></div>`}</article>`}
+function renderLeads(){
+ const fresh=L.filter(l=>!l.status||l.status==="new").sort((a,b)=>(a.deadline||"9999").localeCompare(b.deadline||"9999"));
+ const old=L.filter(l=>l.status==="added"||l.status==="dismissed").sort((a,b)=>(b.decidedAt||0)-(a.decidedAt||0));
+ const n=$("leadN");n.hidden=!fresh.length;n.textContent=fresh.length;
+ const last=L.map(l=>l.found||"").sort().pop();
+ $("leadMeta").textContent=mode==="out"?"Sign in to see leads from the weekly search.":last?"Last search found something on "+fmt(pd(last))+".":"No leads yet. The first weekly search will fill this in.";
+ $("leadGrid").innerHTML=fresh.map(l=>leadCard(l,false)).join("")||(L.length?"<p>No new leads right now. You're all caught up.</p>":"");
+ $("leadDone").hidden=!old.length;$("leadDoneT").textContent=`Show ${old.length} handled lead${old.length===1?"":"s"}`;
+ $("leadOld").innerHTML=old.map(l=>leadCard(l,true)).join("");
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-lead-add],[data-lead-skip]");if(!b)return;
+ if(mode!=="db"){needSignIn();return}
+ const id=b.dataset.leadAdd||b.dataset.leadSkip,l=L.find(x=>x.lid===id);if(!l)return;
+ const by=$("who").value,now=Date.now(),upd={...l,status:b.dataset.leadAdd?"added":"dismissed",decidedBy:by,decidedAt:now};
+ L=L.map(x=>x.lid===id?upd:x);renderLeads();
+ const jobs=[put("leads",id,upd)];
+ if(b.dataset.leadAdd){const c={cid:uid(),name:String(l.name).slice(0,120),amount:String(l.amount||"").slice(0,40),deadline:/^\d{4}-\d{2}-\d{2}$/.test(l.deadline||"")?l.deadline:"",url:safeUrl(l.url),by,at:now,fromLead:id};C=[...C,c];renderCustom();summary();jobs.push(put("custom",c.cid,c))}
+ Promise.all(jobs).catch(saveFail)});
 
 /* videos */
 function renderVideos(){
@@ -626,6 +661,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-rm-v],[dat
 
 function all(){Object.keys(TITLE).forEach(patch1);summary()}
 renderVideos();
+renderLeads();
 all();
 /* Supabase: sign-in, loading, live updates */
 const put=(t,id,data)=>sb.from(t).upsert({id,data,updated_at:new Date().toISOString()}).then(r=>{if(r.error)throw r.error});
@@ -640,12 +676,13 @@ async function load(){
  C=res[1].data.map(r=>r.data).filter(x=>x&&x.cid).sort((a,b)=>a.at-b.at);
  V=res[2].data.map(r=>r.data).filter(x=>x&&x.vid);
  renderCustom();renderVideos();all();
+ const ld=await sb.from("leads").select("id,data");L=ld.error?[]:ld.data.map(r=>({...r.data,lid:r.id})).filter(x=>x&&x.name);renderLeads();
  const ch=await sb.from("cheers").select("id,data");CH=ch.error?[]:ch.data.map(r=>r.data).filter(x=>x&&x.cid);renderCheers();summary();
 }
 function soon(){clearTimeout(reloadT);reloadT=setTimeout(load,400)}
 async function setUser(u){
  const a=$("acct");a.textContent="";
- if(!u){mode="out";$("signin").hidden=false;banner("Sign in with your email to see and save progress. Only emails on the members list can get in.");return}
+ if(!u){mode="out";L=[];renderLeads();$("signin").hidden=false;banner("Sign in with your email to see and save progress. Only emails on the members list can get in.");return}
  mode="db";$("signin").hidden=true;banner("");
  const who=document.createElement("span");who.textContent="Signed in as "+u.email;
  const out=document.createElement("button");out.className="ghost";out.type="button";out.textContent="Sign out";out.onclick=()=>sb.auth.signOut();
