@@ -13,15 +13,19 @@ create table if not exists public.custom (id text primary key, data jsonb not nu
 create table if not exists public.videos (id text primary key, data jsonb not null, updated_at timestamptz not null default now());
 create table if not exists public.cheers (id text primary key, data jsonb not null, updated_at timestamptz not null default now());
 
--- 3. Membership checks for the signed-in person.
-create or replace function public.is_member() returns boolean
+-- 3. Membership checks for the signed-in person (kept in a private schema, not callable from the web).
+create schema if not exists private;
+grant usage on schema private to authenticated;
+create or replace function private.is_member() returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.members where lower(email) = lower(auth.jwt() ->> 'email'));
 $$;
-create or replace function public.is_editor() returns boolean
+create or replace function private.is_editor() returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.members where lower(email) = lower(auth.jwt() ->> 'email') and role = 'editor');
 $$;
+revoke all on function private.is_member(), private.is_editor() from public, anon;
+grant execute on function private.is_member(), private.is_editor() to authenticated;
 
 -- 4. Members can read; only editors change progress; every member can cheer.
 alter table public.members enable row level security;
@@ -38,20 +42,19 @@ do $$
 declare t text;
 begin
   foreach t in array array['items','custom','videos'] loop
-    execute format('drop policy if exists "members only" on public.%I', t);
     execute format('drop policy if exists "members read" on public.%I', t);
     execute format('drop policy if exists "editors write" on public.%I', t);
-    execute format('create policy "members read" on public.%I for select to authenticated using (public.is_member())', t);
-    execute format('create policy "editors write" on public.%I for all to authenticated using (public.is_editor()) with check (public.is_editor())', t);
+    execute format('create policy "members read" on public.%I for select to authenticated using (private.is_member())', t);
+    execute format('create policy "editors write" on public.%I for all to authenticated using (private.is_editor()) with check (private.is_editor())', t);
   end loop;
 end $$;
 
 drop policy if exists "members read" on public.cheers;
 drop policy if exists "members cheer" on public.cheers;
 drop policy if exists "editors tidy" on public.cheers;
-create policy "members read"  on public.cheers for select to authenticated using (public.is_member());
-create policy "members cheer" on public.cheers for insert to authenticated with check (public.is_member());
-create policy "editors tidy"  on public.cheers for delete to authenticated using (public.is_editor());
+create policy "members read"  on public.cheers for select to authenticated using (private.is_member());
+create policy "members cheer" on public.cheers for insert to authenticated with check (private.is_member());
+create policy "editors tidy"  on public.cheers for delete to authenticated using (private.is_editor());
 
 -- 5. Private storage for audition videos (50 MB a file): members watch, editors upload.
 insert into storage.buckets (id, name, public, file_size_limit)
@@ -62,10 +65,10 @@ drop policy if exists "members manage videos" on storage.objects;
 drop policy if exists "members watch videos" on storage.objects;
 drop policy if exists "editors manage videos" on storage.objects;
 create policy "members watch videos" on storage.objects for select to authenticated
-  using (bucket_id = 'videos' and public.is_member());
+  using (bucket_id = 'videos' and private.is_member());
 create policy "editors manage videos" on storage.objects for all to authenticated
-  using (bucket_id = 'videos' and public.is_editor())
-  with check (bucket_id = 'videos' and public.is_editor());
+  using (bucket_id = 'videos' and private.is_editor())
+  with check (bucket_id = 'videos' and private.is_editor());
 
 -- 6. Live updates, so everyone sees changes without reloading.
 do $$
