@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Road to Fall 2027</title>
+<meta name="description" content="A shared college and scholarship tracker for a high school senior heading to an HBCU with a marching band. A timeline drawn as a marching field runs from December to move-in day; tasks, scholarships, band auditions and documents can be ticked off, given a status and a note, and everyone with access sees the same progress and an activity feed. Audition videos can be uploaded or linked, each school has an application and audition tracker, and aid offers are compared as bars of what is left to pay. Also called a college application dashboard, scholarship tracker or senior year checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffaf2,#12151d);--card:light-dark(#fff,#1b1f2a);--ink:light-dark(#191a1f,#f4efe6);--mute:light-dark(#5d5f68,#a8a9b2);--line:light-dark(#eadfce,#2c3140);
+--org:#f26b1d;--orgInk:#1d0f04;--blu:light-dark(#163a9c,#7ea0ff);--bluF:#163a9c;--gold:#ffc21a;--ok:light-dark(#127a3a,#5fd38a);--warn:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,7vw,58px)}h2{font-size:clamp(28px,4.5vw,40px);margin-bottom:6px}h3{font-size:20px}
+a{color:var(--blu)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+.scroll{overflow-x:auto}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* hero */
+.hero{background:var(--org);color:var(--orgInk);padding:28px 0 0}
+.hero .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end}
+.hero p.sub{margin:8px 0 0;font-size:18px;max-width:60ch;font-weight:500}
+.who{display:flex;gap:8px;align-items:center;font-weight:600}
+.who select{background:#fff;color:#1d0f04;border:2px solid #1d0f04;border-radius:10px;padding:8px 10px;min-height:44px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}
+.stat{background:rgba(255,255,255,.22);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-family:"Alfa Slab One",serif;font-weight:400;font-size:clamp(24px,4vw,36px);line-height:1.1}
+.stat span{font-size:14px;font-weight:500}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* field */
+.field{background:#1f7a3a;background-image:repeating-linear-gradient(90deg,#1f7a3a 0 50%,#238443 50% 100%);background-size:22.22% 100%;color:#fff;padding:18px 0 26px;border-top:6px solid #fff;border-bottom:6px solid #fff}
+.track{position:relative;height:150px;margin:0 6px}
+.yard{position:absolute;top:0;bottom:22px;border-left:3px solid rgba(255,255,255,.85)}
+.yard span{position:absolute;bottom:-24px;left:-30px;width:60px;text-align:center;font-weight:700;font-size:13px}
+.dot{position:absolute;width:18px;height:18px;margin-left:-9px;border-radius:50%;border:3px solid #fff;background:#163a9c;cursor:pointer;padding:0}
+.dot.done{background:var(--gold)}
+.dot.late{background:#d93025}
+.now{position:absolute;top:-6px;bottom:16px;width:0;border-left:3px dashed var(--gold)}
+.now b{position:absolute;top:-2px;left:6px;background:var(--gold);color:#1d0f04;font-size:12px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.fill{position:absolute;left:0;bottom:22px;height:8px;background:var(--gold);border-radius:0 6px 6px 0;transition:width .4s}
+.endzone{display:flex;justify-content:space-between;font-weight:700;margin-top:30px;font-size:14px;gap:8px}
+.field .legend{font-size:14px;opacity:.95}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:8px 0}
+nav a{flex:none;padding:10px 14px;border-radius:999px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
+nav a:hover{background:var(--line)}
+@media(max-width:900px){nav{position:static}}
+section{padding:42px 0 10px}
+.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.banner{background:var(--card);border:2px solid var(--org);border-radius:12px;padding:10px 14px;margin:16px 0 0;font-weight:500}
+.banner:empty{display:none}
+
+/* timeline */
+.month{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;padding:16px 0;border-top:3px solid var(--ink)}
+.month h3{font-size:24px}
+.month h3 small{display:block;font-family:"Work Sans",sans-serif;font-size:14px;color:var(--mute);margin-top:4px}
+@media(max-width:600px){.month{grid-template-columns:1fr}}
+ul.items{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.item.done{opacity:.72}
+.item.done .t{text-decoration:line-through}
+.item.flash{box-shadow:0 0 0 3px var(--gold)}
+.tick{width:44px;height:44px;border-radius:12px;border:3px solid var(--blu);background:transparent;cursor:pointer;font-weight:700;font-size:22px;line-height:1;color:#fff}
+.item.done .tick{background:var(--ok);border-color:var(--ok)}
+.t{font-weight:700;font-size:17px}
+.d{color:var(--mute);font-size:15px;margin-top:2px}
+.when{font-weight:600;font-size:14px;color:var(--blu)}
+.when.late{color:var(--warn)}
+.meta{font-size:13px;color:var(--mute);margin-top:4px}
+.note{width:100%;margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);min-height:44px}
+
+/* scholarships */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{border:2px solid var(--ink);background:transparent;border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.sch{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.sch[data-s=won]{border:3px solid var(--gold)}
+.sch[data-s=skip]{opacity:.6}
+.sch .amt{font-family:"Alfa Slab One",serif;font-size:22px;color:var(--org)}
+.sch dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin:0;font-size:14px}
+.sch dt{color:var(--mute)}.sch dd{margin:0}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--line)}
+.tag.open{background:var(--ok);color:#fff}.tag.reach{background:var(--gold);color:#1d0f04}.tag.soon{background:var(--blu);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row select,.row input{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);min-height:44px}
+.row input{width:130px}
+
+/* schools */
+.schools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px}
+.school{background:var(--card);border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.school header{background:var(--bluF);color:#fff;padding:14px 16px}
+.school header p{margin:4px 0 0;font-size:14px}
+.school .body{padding:14px 16px}
+.school dl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 12px;margin:0 0 12px;font-size:15px}
+.school dt{color:var(--mute);font-weight:600}.school dd{margin:0}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font:15px/1.5 "Work Sans",sans-serif;margin:8px 0}
+.copy{border:0;background:var(--org);color:var(--orgInk);font-weight:700;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
+
+/* activity */
+.feed{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.feed li{background:var(--card);border-left:5px solid var(--org);border-radius:8px;padding:10px 14px}
+.feed li small{color:var(--mute)}
+/* trackers, video, compare */
+.trk{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.trk label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mute)}
+.trk select,.trk input,.form input,.gpa input{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);min-height:44px;width:100%}
+.trk .meta,.trk .note{grid-column:1/-1}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;background:var(--card);border:1px dashed var(--org);border-radius:16px;padding:14px;margin:18px 0 12px}
+.form label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.gpa{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px;font-weight:600}
+.gpa input{width:110px}
+.sch.unlocked .tag.reach{background:var(--ok);color:#fff}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:14px}
+.vid{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.vid video{display:block;width:100%;max-height:320px;background:#000}
+.vid .in{padding:12px 14px;display:grid;gap:6px}
+.vid .link{font-family:"Alfa Slab One",serif;font-size:18px;word-break:break-all}
+.ghost{border:2px solid var(--line);background:transparent;border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer;font-weight:600;justify-self:start}
+.ghost.arm{border-color:var(--warn);color:var(--warn)}
+.cmp{display:grid;gap:12px}
+.cmpr{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:12px;align-items:center}
+.bar{background:var(--line);border-radius:8px;height:34px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--org);border-radius:8px}
+.bar em{position:absolute;inset:0 auto 0 0;background:var(--ok);border-radius:8px 0 0 8px}
+.bar span{position:relative;display:block;padding:6px 10px;font-weight:700;color:var(--ink)}
+.cmpn{font-weight:700}
+.cmpn small{display:block;font-weight:500;color:var(--mute)}
+@media(max-width:600px){.cmpr{grid-template-columns:1fr}}
+#essayText{width:100%;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card);font:16px/1.6 "Work Sans",sans-serif;margin-bottom:10px}
+#acct{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+#signin{margin-top:16px}
+footer{background:var(--bluF);color:#fff;margin-top:48px;padding:28px 0;font-size:15px}
+footer a{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Road to Fall 2027</h1>
+        <p class="sub">HBCU scholarship and band hub for a trombone section leader. Sign in, tick things off, set each scholarship's status, and everyone on the team sees the same progress.</p>
+      </div>
+      <label class="who">Updating as
+        <select id="who"><option>Student</option><option>Family</option></select>
+      </label>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sDone">0/0</b><span>timeline steps done</span></div>
+      <div class="stat"><b id="sSub">0</b><span>scholarships submitted</span></div>
+      <div class="stat"><b id="sWon">$0</b><span>scholarship money won</span></div>
+      <div class="stat"><b id="sNext">–</b><span id="sNextT">next deadline</span></div>
+    </div>
+  </div>
+  <div class="field" aria-label="Timeline field from December 2026 to August 2027">
+    <div class="wrap">
+      <div class="track" id="track"></div>
+      <div class="endzone"><span>Kickoff: Dec 2026</span><span class="legend">Gold = done · Red = past due · Tap a dot to jump to it</span><span>End zone: Fall 2027</span></div>
+    </div>
+  </div>
+</div>
+
+<nav><div class="wrap scroll">
+  <a href="#timeline">Timeline</a><a href="#scholarships">Scholarships</a><a href="#schools">Schools and band</a><a href="#audition">Audition video</a><a href="#compare">Compare offers</a><a href="#documents">Documents</a><a href="#essay">Essay</a><a href="#activity">Activity</a>
+</div></nav>
+
+<main class="wrap">
+  <div class="banner" id="banner" role="status"></div>
+  <div id="acct"></div>
+  <form class="form" id="signin" hidden>
+    <label>Your email<input id="em" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+    <button class="copy">Email me a sign-in link</button>
+  </form>
+
+  <section id="timeline">
+    <h2>Timeline</h2>
+    <p class="lead">Every step from now to move-in, by month. Tick a step when it's done; add a note so the family can see what happened.</p>
+    <div id="months"></div>
+  </section>
+
+  <section id="scholarships">
+    <h2>Scholarships</h2>
+    <p class="lead">Set each one's status as he works. "Open to him" means his current GPA qualifies now; "Reach" opens if his GPA hits the listed floor by the deadline. Amounts and deadlines were checked on 2026-12-19; recheck anything marked "verify".</p>
+    <div class="gpa" data-id="g-gpa"><label for="gpaIn">His current GPA</label><input id="gpaIn" data-k="gpa" type="number" min="0" max="4.5" step="0.01" inputmode="decimal" placeholder="e.g. 2.4"><span class="meta"></span></div>
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="schGrid"></div>
+    <h3 style="margin-top:28px">Scholarships we found ourselves</h3>
+    <p class="lead">Church, fraternity, employer or counselor leads go here so they're tracked like the rest.</p>
+    <form class="form" id="addSch">
+      <label>Name<input id="nName" required maxlength="120" placeholder="e.g. Church youth scholarship"></label>
+      <label>Amount<input id="nAmt" maxlength="40" placeholder="$1,000"></label>
+      <label>Deadline<input id="nDue" type="date"></label>
+      <label>Link<input id="nUrl" type="url" placeholder="https://"></label>
+      <button class="copy">Add scholarship</button>
+    </form>
+    <div class="grid" id="mineGrid"></div>
+  </section>
+
+  <section id="schools">
+    <h2>Schools and band</h2>
+    <p class="lead">Contacts, costs and auditions for all four schools, with an email to send each band director. Fill the bracketed parts before sending.</p>
+    <div class="schools" id="schoolList"></div>
+  </section>
+
+  <section id="audition">
+    <h2>Audition video</h2>
+    <p class="lead">Keep every take in one place. Upload a video file (32 MB at most, so about a minute of phone video), or paste an unlisted YouTube link, which is what most band directors ask for and has no size limit.</p>
+    <div class="row">
+      <button class="copy" id="upBtn" type="button">Upload a video</button>
+      <input type="file" id="vfile" accept="video/*" hidden>
+      <span id="vmsg" role="status"></span>
+    </div>
+    <form class="form" id="ylink">
+      <label>YouTube or video link<input id="yurl" type="url" required placeholder="https://youtu.be/..."></label>
+      <label>Label<input id="ylabel" maxlength="80" placeholder="e.g. Etude, take 2"></label>
+      <button class="copy">Add link</button>
+    </form>
+    <div class="vgrid" id="vlist"></div>
+  </section>
+
+  <section id="compare">
+    <h2>Compare aid offers</h2>
+    <p class="lead">Fill in each school's yearly cost and aid in its tracker above. Green is what grants and band money cover; orange is what's left for the family to pay or borrow each year.</p>
+    <div class="cmp" id="cmp"></div>
+  </section>
+
+  <section id="documents">
+    <h2>Documents</h2>
+    <p class="lead">Gather these once so each application takes minutes.</p>
+    <ul class="items" id="docList"></ul>
+  </section>
+
+  <section id="essay">
+    <h2>Essay starting draft</h2>
+    <p class="lead">Uses only facts from his profile. Every bracket is a real detail he fills in himself; if one doesn't fit, cut the sentence instead of inventing.</p>
+    <div data-id="essay"><textarea id="essayText" data-k="text" rows="24" aria-label="Scholarship essay"></textarea><div class="row"><button class="copy" id="copyEssay" type="button">Copy essay</button><span class="meta"></span></div></div>
+    <p class="lead"><b>Adapting it:</b> for band scholarships expand the section-leader part; for need-based awards expand the job and family part; for McMickle end on teaching or community service; for Taco Bell Live Más turn the music paragraph into the video script.</p>
+  </section>
+
+  <section id="activity">
+    <h2>What's been done</h2>
+    <p class="lead">The latest updates from everyone, newest first.</p>
+    <ul class="feed" id="feed"><li>No updates yet. Tick the first step above.</li></ul>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  Facts checked 2026-12-19; "projected" items reuse last cycle's rules, so recheck them when each new cycle posts. Want to change this site? See README.md in the GitHub repository.
+</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const START=new Date(2026,11,1),END=new Date(2027,7,31);
+const TASKS=[
+ ["fafsa","2026-12-31","File the 2027–28 FAFSA","List VSU, TSU, Stillman and Simmons. TSU's school code is 003642.","https://studentaid.gov"],
+ ["emails","2026-12-31","Email all four band directors","Drafts are in Schools and band below.","#schools"],
+ ["vsuform","2026-12-31","Submit the VSU band interest form","First step for a Trojan Explosion scholarship.","https://www.bit.ly/VSUBANDFORM"],
+ ["counsel","2026-12-31","Meet the school counselor","Ask about College Now and Cleveland Foundation applications, and an SAT/ACT fee waiver.",""],
+ ["taco","2027-01-05","Submit Taco Bell Live Más video","No GPA. Due 5 PM Pacific. Make it about music.","https://www.tacobellfoundation.org/live-mas-scholarship/"],
+ ["video","2027-01-31","Record the trombone audition video","Major scales and arpeggios, 2-octave chromatic, a prepared etude (not marching music), unlisted YouTube link.",""],
+ ["apply","2027-01-31","Apply to TSU, Stillman and Simmons","TSU fee $42. VSU admission is already done.",""],
+ ["test","2027-01-31","Register for the SAT or ACT","ACT 17 or SAT 900 admits him to TSU; Simmons needs a score.",""],
+ ["alger","2027-02-15","Horatio Alger National Scholarship","2.0 GPA, need-based. Senior deadline as listed; verify on the site.","https://scholars.horatioalger.org/"],
+ ["recs","2027-02-28","Get two recommendation letters","Band director (confirms section leader) and a History or English teacher.",""],
+ ["complete","2027-03-01","All applications complete","Send updated grades if they went up.",""],
+ ["uncfno","2027-03-14","UNCF Northern Ohio (if GPA is 2.5)","$3,000 listing; Northern Ohio residents going to an HBCU.","https://www.scholarships.com/scholarships/uncf-northern-ohio-scholarship"],
+ ["cf","2027-03-15","Cleveland Foundation and McMickle via College Now","Approximate date, from last cycle. One application covers many funds.","https://collegenowgc.org/find-scholarships/"],
+ ["vsufa","2027-03-31","VSU financial aid priority deadline","Make sure the FAFSA is processed and VSU has everything.",""],
+ ["tsuaud","2027-04-30","TSU band audition","Audition by April 2027; ask about the out-of-state tuition waiver.","https://tsu.edu/oceanofsoul/join/index.php"],
+ ["vsuaud","2027-04-30","VSU music scholarship audition","Priority if done before April 30.","https://www.vsu.edu/student-life/band/how-to-join.php"],
+ ["compare","2027-04-30","Compare aid offers side by side","Cost minus grants and band money, school by school.",""],
+ ["decide","2027-05-01","Decide and pay the housing deposit","Accept scholarships in each school's portal.",""],
+ ["fedaid","2027-06-30","Accept federal aid","Take a loan only if truly needed.",""],
+ ["transcript","2027-07-01","Final transcript to VSU","Due July 1.",""],
+ ["camp","2027-07-31","Confirm band camp date and housing","Ask whether camp housing is covered.",""],
+ ["move","2027-08-15","Band camp and move-in","Check that every scholarship posted to his account.",""]
+];
+const SCH=[
+ ["pell","open","Federal Pell Grant","Up to $7,395","School priority dates","None to start","Financial need, through the FAFSA.","https://studentaid.gov/understand-aid/types/grants/pell"],
+ ["fseog","open","FSEOG and Federal Work-Study","Varies","Early FAFSA","None to start","Exceptional need; work-study fits his job experience.","https://studentaid.gov"],
+ ["taco","open","Taco Bell Live Más","$5,000–$25,000","Jan 5, 2027","None","Ages 16–26; a video about his passion.","https://www.tacobellfoundation.org/live-mas-scholarship/"],
+ ["vsuband","open","VSU Trojan Explosion band scholarship","Varies","Audition before Apr 30","None to win","Admitted (done). Interest form, then video audition.","https://www.vsu.edu/student-life/band/how-to-join.php"],
+ ["vsumusic","open","VSU Department of Music scholarship","Varies","Audition before Apr 30","2.5 to keep","Audition and interview; two ensembles a semester.","https://www.vsu.edu/chss/departments/music/admissions/scholarships.php"],
+ ["tsuband","open","TSU Ocean of Soul band scholarship","Varies","Audition by Apr 2027","Admission rules","Admitted, FAFSA, audition; limited out-of-state waivers.","https://tsu.edu/oceanofsoul/join/index.php"],
+ ["alger","open","Horatio Alger National Scholarship","Check site","Feb 15, 2027 (verify)","2.0","U.S. citizen; financial need.","https://scholars.horatioalger.org/"],
+ ["niche","open","Niche No Essay Scholarship","$25,000 drawing","Recurring","None","Free entry; random drawing.","https://www.niche.com/colleges/scholarships/no-essay-scholarship/"],
+ ["cf","soon","Cleveland Foundation funds (College Now)","Varies","Dec–Mar (projected)","Many 2.0","Greater Cleveland; most need-based.","https://collegenowgc.org/find-scholarships/"],
+ ["mcmickle","soon","Rev. Dr. Marvin A. McMickle Scholarship","One-time","~March (projected)","2.0","Lists eligible Cleveland-area cities (check yours); community-service degree; prefers urban education.","https://www.appily.com/scholarships/rev-dr-marvin-mcmickle-scholarship"],
+ ["mckinney","soon","McKinney Family Fund","Varies","Spring (projected)","Check listing","Preference for African American, Greater Cleveland students.","https://bigfuture.collegeboard.org/scholarships/mckinney-family-fund-scholarship"],
+ ["lomax","soon","UNCF Michael L. Lomax Endowed","Up to $10,000","Not posted yet","Not stated","Seniors going to a UNCF school (Stillman); need-based.","https://bigfuture.collegeboard.org/scholarships/michael-l-lomax-endowed-scholarship"],
+ ["uncfase","soon","UNCF Associates Scholars Empowerment","Not stated","Not posted yet","2.25","High school graduates.","https://bigfuture.collegeboard.org/scholarships/associates-scholars-empowerment-program"],
+ ["stillband","soon","Stillman Fine Arts band scholarship","Not published","Ask Stillman","Not published","Performance and interview.","https://stillman.edu/scholarships/"],
+ ["stillaw","soon","Stillman AwardSpring scholarships","Varies","Nov–Apr (verify)","GPA and tests","Incoming freshmen.","https://stillman.edu/scholarships/"],
+ ["simband","soon","Simmons Marching Falcons","Not confirmed","Ask the director","Not published","Contact through the band page.","https://simmonscollegeky.edu/discover/band/"],
+ ["dell","reach","Dell Scholars","$20,000","Jan 12, 2027","2.4","Pell-eligible; Dell-approved readiness program in grades 11–12.","https://www.dellscholars.org/students/"],
+ ["cnow","reach","College Now Traditional Scholarship","Varies","Mar 11, 2027 (listing)","2.5 weighted + SAT 960/ACT 18","College Now-served school; Pell; advisor recommendation.","https://collegenowgc.org/find-scholarships/"],
+ ["uncfno","reach","UNCF Northern Ohio","$3,000 (listing)","Mar 14, 2027 (listing)","2.5","Northern Ohio resident; HBCU; FAFSA.","https://www.scholarships.com/scholarships/uncf-northern-ohio-scholarship"],
+ ["naacp","reach","NAACP Agnes Jones Jackson","Not stated","Not posted yet","2.5","NAACP membership.","https://bigfuture.collegeboard.org/scholarships/the-agnes-jones-jackson-scholarship"],
+ ["tmcfcoke","reach","TMCF Coca-Cola First Generation HBCU","Renewable","2027–28 not posted","2.5","First-generation freshman at VSU or TSU.","https://bigfuture.collegeboard.org/scholarships/coca-cola-foundation-first-generation-hbcu-scholarship"],
+ ["dst","reach","Delta Sigma Theta, Greater Cleveland","Not stated","Jan 31, 2027","2.75","Cuyahoga senior; need; interview.","https://form.jotform.com/262586364040154"]
+];
+const GROUP={open:"Open to him",soon:"Expected to open",reach:"Reach (needs higher GPA)"};
+const STAT=[["todo","Not started"],["working","Working on it"],["submitted","Submitted"],["won","Won"],["skip","Skipped"]];
+const SCHOOLS=[
+ {n:"Virginia State University",p:"Petersburg, VA · Trojan Explosion · Admitted",rows:[["Status","Admitted. Final transcript due July 1."],["Band contact","Dr. Taylor Whitehead, Director of Marching and Pep Bands · twhitehead@vsu.edu · 804-524-6892"],["Audition","Video or live: up to 12 major scales and arpeggios, 2-octave chromatic, prepared etude (no marching music), sight-reading"],["Band money","Year to year; amount by playing and band needs. Music scholars keep a 2.5 college GPA."],["Aid","Financial aid priority March 31 · 804-524-5990. 2027–28 out-of-state cost not published yet."],["Links","<a href='https://www.vsu.edu/student-life/band/how-to-join.php'>How to join</a> · <a href='https://www.bit.ly/VSUBANDFORM'>Band interest form</a>"]],
+  mail:"To: twhitehead@vsu.edu\nSubject: Admitted Fall 2027 freshman — trombone, section leader — Trojan Explosion\n\nDear Dr. Whitehead,\n\nMy name is [Name], and I have been admitted to Virginia State University for Fall 2027. I play trombone in the marching and concert bands at [High school] in [City, State], where I serve as trombone section leader.\n\nI want to march with the Trojan Explosion and would like to schedule a scholarship audition. I have submitted the band interest form and can audition by video or live online. I plan to major in History, and I would appreciate knowing whether band scholarships are open to non-music majors.\n\nCould you also tell me whether an Explosion Day or other audition date is planned for spring 2027?\n\nThank you for your time.\n\n[Name] · [phone] · [email] · [audition video link]"},
+ {n:"Texas Southern University",p:"Houston, TX · Ocean of Soul",rows:[["Admission","2.5 GPA, or ACT 17 / SAT 900; committee review otherwise. $42 fee."],["Band contact","Mr. Brian Simmons, Director of Bands · oceanofsoul@tsu.edu · 713-313-7011"],["Audition","12 major scales (two octaves preferred), prepared selection, sight-reading. Audition by April 2027."],["Band money","No guaranteed offer; limited out-of-state tuition waivers."],["Cost","Out-of-state, on campus, 2027–28 estimate: $48,568 a year."],["Links","<a href='https://tsu.edu/oceanofsoul/join/index.php'>Audition requirements</a> · <a href='https://tsu.edu/admissions/financial-aid/college-costs.php'>College costs</a>"]],
+  mail:"To: oceanofsoul@tsu.edu (Attn: Mr. Brian Simmons, Director of Bands)\nSubject: Prospective Fall 2027 trombone — audition appointment request\n\nDear Mr. Simmons,\n\nI am a senior at [High school] in [State], applying to Texas Southern for Fall 2027. I play trombone in marching and concert band and lead my school's trombone section.\n\nI would like to request an individual audition appointment before April 2027. Because I live out of state, I would also like to ask how the band's out-of-state tuition waivers are awarded, and whether band scholarships are available to History majors.\n\nThank you,\n\n[Name] · [phone] · [email]"},
+ {n:"Stillman College",p:"Tuscaloosa, AL · Blue Pride Marching Tigers",rows:[["Admission","Holistic review; admitted students average about 2.9. Ask whether test scores are required."],["Band contact","Director of Bands (name not listed online). Call Stillman's main line for the email."],["Audition","Fine Arts scholarships: a performance and a personal interview."],["Aid","AwardSpring scholarships; UNCF member school. Average net price about $18,352 (third-party)."],["Links","<a href='https://stillman.edu/scholarships/'>Scholarships</a>"]],
+  mail:"To: Director of Bands, Stillman College\nSubject: Prospective Fall 2027 trombone — Blue Pride Marching Tigers\n\nDear Director,\n\nI am a senior at [High school] in [State], applying to Stillman for Fall 2027. I play trombone in marching and concert band and serve as trombone section leader.\n\nI would like to audition for a Fine Arts band scholarship with the Blue Pride Marching Tigers. Could you tell me the audition dates, what to prepare for the performance and interview, and whether non-music majors are eligible? I plan to major in History.\n\nThank you,\n\n[Name] · [phone] · [email]"},
+ {n:"Simmons College of Kentucky",p:"Louisville, KY · Marching Falcons",rows:[["Admission","2.0–2.49 GPA needs an SAT or ACT score. Priority deadline June 30."],["Band contact","Head band director listed as \"De'Marco\" (full name not online). Use the band page."],["Band money","Not confirmed; ask."],["Cost","Tuition about $16,000 (2022 data)."],["Links","<a href='https://simmonscollegeky.edu/discover/band/'>Marching Falcons</a>"]],
+  mail:"To: Marching Falcons director, Simmons College of Kentucky\nSubject: Prospective Fall 2027 trombone — Marching Falcons\n\nDear Director,\n\nI am a senior at [High school] in [State], considering Simmons College of Kentucky for Fall 2027. I play trombone in marching and concert band and lead my school's trombone section.\n\nI would like to join the Marching Falcons. Does the band offer scholarships or other aid to members, and how do I audition? I plan to major in History.\n\nThank you,\n\n[Name] · [phone] · [email]"}
+];
+const DOCS=["FSA ID for him and a parent or guardian","Parent 2025 tax return and W-2s; his own W-2s from work","Social Security numbers for him and the contributing parent","Unofficial transcript now; official ones through the counselor","Fee waiver letters from the counselor","SAT or ACT score (Simmons needs one; helps at TSU)","VSU acceptance letter and student ID number","Activities resume: bands, section leader, job hours","Two recommendation letters","Audition video link (unlisted YouTube)","Base essay and a 100-word bio","Professional email address and voicemail greeting","Photo ID and a bank account for refunds"];
+const ESSAY=`Holding the Line
+
+On the practice field at [High school], the trombone section stands in a line, and my job as section leader is to keep that line together. [One specific moment: a rehearsal when the section was falling apart, a new player who struggled, a show that came together. What did he see, and what did he do?]
+
+I did not become a leader by being the loudest player. I became one by showing up. [How he earned the section-leader role: years in band, what the director asked of him.] Leading a section means [two or three real duties: running sectionals, teaching parts to younger players, checking uniforms and music]. It taught me that a band only sounds as good as its weakest part, and that my job is to bring that part up, not to leave it behind.
+
+I also work part-time at [employer], about [hours] hours a week, while playing in both marching and concert band. [What he does at work and why he works.] Balancing a job, two bands and school has not always been easy, and my grades show it. [One honest sentence about his GPA and what he is doing about it this year.] I have learned to plan my week, to be on time, and to finish what I start.
+
+Music is also what drew me to history. [The real connection: a show theme, HBCU band traditions, a song with a story behind it, a History class or teacher.] I want to study History because [his reason in his own words]. As a young Black man from [hometown], I want to understand the history that shaped my family and my city, and to be able to explain it to the next generation.
+
+That is why I want to attend an HBCU. [What draws him: the band tradition, a campus visit, a family member.] I have been admitted to Virginia State University, and I hope to march with the Trojan Explosion while I earn my degree.
+
+[One honest sentence about the family's finances.] Paying for college is the biggest obstacle between me and that goal. This scholarship would let me [specific: focus on classes instead of extra work hours, stay in the band, avoid loans].
+
+After college, I want to [his goal: teach History, work in a museum or archive, go into public service, return home to lead young people]. Whatever I do, I will lead the way I learned to on the practice field: by showing up, by bringing others along, and by keeping the line together.`;
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const fmt=d=>d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+const money=n=>"$"+Math.round(n).toLocaleString("en-US");
+const S={};
+const TITLE={};
+TASKS.forEach(t=>TITLE["t-"+t[0]]=t[2]);SCH.forEach(s=>TITLE["s-"+s[0]]=s[2]);DOCS.forEach((d,i)=>TITLE["d-"+i]=d);
+let mode="out",filter="all",C=[],V=[],sb=null,subscribed=false,reloadT=null;
+const FLOOR={dell:2.4,cnow:2.5,uncfno:2.5,naacp:2.5,tmcfcoke:2.5,dst:2.75};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const safeUrl=u=>/^https:\/\//i.test(u||"")?u:"";
+try{const w=localStorage.getItem("hub:who");if(w)$("who").value=w}catch(e){}
+$("who").addEventListener("change",e=>{try{localStorage.setItem("hub:who",e.target.value)}catch(_){}});
+const banner=t=>{$("banner").textContent=t||""};
+
+/* render timeline */
+const byMonth={};
+TASKS.forEach(t=>{const d=pd(t[1]);const k=d.getFullYear()+"-"+d.getMonth();(byMonth[k]=byMonth[k]||{d,list:[]}).list.push(t)});
+$("months").innerHTML=Object.values(byMonth).map(m=>`<div class="month"><h3>${m.d.toLocaleDateString("en-US",{month:"long"})}<small>${m.d.getFullYear()}</small></h3><ul class="items">${m.list.map(t=>`<li class="item" data-id="t-${t[0]}" id="t-${t[0]}"><button class="tick" aria-label="Mark done: ${esc(t[2])}" aria-pressed="false"></button><div><div class="when" data-due="${t[1]}">Due ${fmt(pd(t[1]))}</div><div class="t">${esc(t[2])}</div><div class="d">${esc(t[3])}${t[4]?` <a href="${t[4]}">${t[4].startsWith("#")?"Go":"Open"}</a>`:""}</div><div class="meta"></div><input class="note" placeholder="Add a note (what happened, who to follow up with)" aria-label="Note for ${esc(t[2])}"></div></li>`).join("")}</ul></div>`).join("");
+
+/* field */
+const span=END-START,pos=d=>Math.max(0,Math.min(100,(d-START)/span*100));
+let yards="";for(let m=0;m<9;m++){const d=new Date(2026,11+m,1);yards+=`<div class="yard" style="left:${pos(d)}%"><span>${d.toLocaleDateString("en-US",{month:"short"})}</span></div>`}
+const rowsY={};
+const dots=TASKS.map(t=>{const p=pos(pd(t[1]));const k=Math.round(p);rowsY[k]=(rowsY[k]||0)+1;return `<button class="dot" data-id="t-${t[0]}" title="${esc(t[2])}" aria-label="${esc(t[2])}" style="left:${p}%;top:${10+(rowsY[k]-1)*22}px"></button>`}).join("");
+$("track").innerHTML=yards+`<div class="fill" id="fill" style="width:0"></div>`+dots+`<div class="now" style="left:${pos(today())}%"><b>Today</b></div>`;
+$("track").addEventListener("click",e=>{const b=e.target.closest(".dot");if(!b)return;const el=$(b.dataset.id);el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600)});
+
+/* scholarships */
+$("filters").innerHTML=[["all","All"],["open","Open to him"],["soon","Expected to open"],["reach","Reach"],["active","In progress"],["won","Won"]].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${k==="all"}">${l}</button>`).join("");
+$("filters").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;filter=b.dataset.f;document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));applyFilter()});
+$("schGrid").innerHTML=SCH.map(s=>`<article class="sch" data-id="s-${s[0]}" data-g="${s[1]}" data-s="todo"><div class="row"><span class="tag ${s[1]}">${GROUP[s[1]]}</span></div><h3><a href="${s[7]}">${esc(s[2])}</a></h3><div class="amt">${esc(s[3])}</div><dl><dt>Deadline</dt><dd>${esc(s[4])}</dd><dt>GPA</dt><dd>${esc(s[5])}</dd><dt>Who</dt><dd>${esc(s[6])}</dd></dl><div class="row"><select class="st" aria-label="Status for ${esc(s[2])}">${STAT.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}</select><input class="won" type="number" min="0" step="50" inputmode="numeric" placeholder="$ won" aria-label="Amount won" hidden></div><div class="meta"></div><input class="note" placeholder="Note" aria-label="Note for ${esc(s[2])}"></article>`).join("");
+function applyFilter(){document.querySelectorAll("#schGrid .sch").forEach(c=>{const st=(S[c.dataset.id]||{}).status||"todo";const show=filter==="all"||c.dataset.g===filter||(filter==="active"&&(st==="working"||st==="submitted"))||(filter==="won"&&st==="won");c.hidden=!show})}
+
+/* schools */
+const TF=[["app","Application",["Not started","Submitted","Admitted","Waitlisted","Denied"]],["mail","Band email",["Not sent","Sent","Director replied"]],["aud","Audition",["Not scheduled","Scheduled","Done","Offer received"]]];
+const NF=[["coa","Cost per year ($)"],["grants","Grants and scholarships ($)"],["band","Band award ($)"]];
+const trk=i=>TF.map(([k,l,o])=>`<label>${l}<select data-k="${k}" data-d="${i===0&&k==="app"?"Admitted":o[0]}">${o.map(v=>`<option>${v}</option>`).join("")}</select></label>`).join("")+NF.map(([k,l])=>`<label>${l}<input data-k="${k}" type="number" min="0" step="100" inputmode="numeric" placeholder="${k==="coa"&&i===1?"48568 (estimate)":"0"}"></label>`).join("")+`<input class="note" placeholder="Note (who you talked to, what they said)" aria-label="Note for ${SCHOOLS[i].n}"><div class="meta"></div>`;
+SCHOOLS.forEach((s,i)=>TITLE["c-"+i]=s.n);TITLE["g-gpa"]="Current GPA";
+$("schoolList").innerHTML=SCHOOLS.map((s,i)=>`<article class="school"><header><h3>${s.n}</h3><p>${s.p}</p></header><div class="body"><dl>${s.rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("")}</dl><div class="trk" data-id="c-${i}">${trk(i)}</div><details><summary>Email to the band director</summary><pre id="mail${i}">${esc(s.mail)}</pre><button class="copy" data-copy="mail${i}">Copy email</button></details></div></article>`).join("");
+document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(!b)return;copyText($(b.dataset.copy).textContent,b)});
+function copyText(t,b){const o=b.textContent;navigator.clipboard.writeText(t).then(()=>{b.textContent="Copied"},()=>{b.textContent="Select and copy the text"}).finally(()=>setTimeout(()=>b.textContent=o,1800))}
+
+/* docs */
+$("docList").innerHTML=DOCS.map((d,i)=>`<li class="item" data-id="d-${i}"><button class="tick" aria-label="Mark gathered: ${esc(d)}" aria-pressed="false"></button><div><div class="t">${esc(d)}</div><div class="meta"></div></div></li>`).join("");
+
+/* essay */
+$("essayText").dataset.d=ESSAY;TITLE["essay"]="Essay";
+$("copyEssay").addEventListener("click",e=>copyText($("essayText").value,e.target));
+
+/* interactions */
+document.addEventListener("click",e=>{const b=e.target.closest(".tick");if(!b)return;const id=b.closest("[data-id]").dataset.id;const done=(S[id]||{}).status==="done";save(id,{status:done?"todo":"done"})});
+document.addEventListener("change",e=>{const c=e.target.closest("[data-id]");if(!c)return;const id=c.dataset.id;
+ if(e.target.classList.contains("st"))save(id,{status:e.target.value});
+ if(e.target.classList.contains("won"))save(id,{amount:Math.max(0,Number(e.target.value)||0)});
+ const k=e.target.dataset.k;if(k)save(id,{[k]:e.target.type==="number"?(e.target.value===""?null:Math.max(0,Number(e.target.value)||0)):e.target.value})});
+const timers={};
+document.addEventListener("input",e=>{if(!e.target.classList.contains("note"))return;const id=e.target.closest("[data-id]").dataset.id;const v=e.target.value.slice(0,500);clearTimeout(timers[id]);timers[id]=setTimeout(()=>save(id,{note:v}),900)});
+
+function save(id,patch){
+ const cur={...(S[id]||{}),...patch,id,by:$("who").value,at:Date.now()};
+ if(mode!=="db"){needSignIn();patch1(id);summary();return}
+ S[id]=cur;patch1(id);summary();
+ put("items",id,cur).catch(saveFail);
+}
+function patch1(id){
+ const x=S[id]||{};const st=x.status||"todo";
+ document.querySelectorAll(`[data-id="${id}"]`).forEach(el=>{
+  if(el.classList.contains("dot")){el.classList.toggle("done",st==="done");return}
+  if(el.classList.contains("item")){el.classList.toggle("done",st==="done");const t=el.querySelector(".tick");t.setAttribute("aria-pressed",st==="done");t.textContent=st==="done"?"✓":""}
+  if(el.classList.contains("sch")){el.dataset.s=st;const s=el.querySelector(".st");if(document.activeElement!==s)s.value=st;const w=el.querySelector(".won");w.hidden=st!=="won";if(document.activeElement!==w)w.value=x.amount||""}
+  el.querySelectorAll("[data-k]").forEach(f=>{if(document.activeElement!==f){const v=x[f.dataset.k];f.value=v??(f.dataset.d||"")}});
+  const n=el.querySelector(".note");if(n&&document.activeElement!==n)n.value=x.note||"";
+  const m=el.querySelector(".meta");if(m)m.textContent=x.at?`Updated by ${x.by||"someone"} · ${new Date(x.at).toLocaleDateString("en-US",{month:"short",day:"numeric"})}`:"";
+ });
+}
+function summary(){
+ const t0=today();let done=0,next=null;
+ TASKS.forEach(t=>{const id="t-"+t[0],d=pd(t[1]),ok=(S[id]||{}).status==="done";if(ok)done++;
+  const late=!ok&&d<t0;document.querySelectorAll(`[data-id="${id}"]`).forEach(el=>{if(el.classList.contains("dot"))el.classList.toggle("late",late)});
+  const w=document.querySelector(`#${id} .when`);if(w)w.classList.toggle("late",late);
+  if(!ok&&d>=t0&&(!next||d<next.d))next={d,t:t[2]}});
+ $("sDone").textContent=done+"/"+TASKS.length;
+ $("fill").style.width=(done/TASKS.length*100)+"%";
+ let sub=0,won=0;[...SCH.map(s=>"s-"+s[0]),...C.map(c=>"s-c-"+c.cid)].forEach(id=>{const x=S[id]||{};if(x.status==="submitted"||x.status==="won")sub++;if(x.status==="won")won+=Number(x.amount)||0});
+ const gpa=Number((S["g-gpa"]||{}).gpa)||0;
+ document.querySelectorAll("#schGrid .sch").forEach(c=>{const f=FLOOR[c.dataset.id.slice(2)];if(!f)return;const on=gpa>=f;c.classList.toggle("unlocked",on);c.querySelector(".tag").textContent=on?"Unlocked at his GPA":GROUP.reach});
+ const cr=SCHOOLS.map((s,i)=>{const x=S["c-"+i]||{};const coa=Number(x.coa)||0,aid=Math.min(coa,(Number(x.grants)||0)+(Number(x.band)||0));return{n:s.n,coa,aid,net:coa-aid}}).filter(r=>r.coa>0).sort((a,b)=>a.net-b.net);
+ const mx=Math.max(1,...cr.map(r=>r.coa));
+ $("cmp").innerHTML=cr.length?cr.map(r=>`<div class="cmpr"><div class="cmpn">${esc(r.n)}<small>${money(r.aid)} covered of ${money(r.coa)}</small></div><div class="bar"><i style="width:${r.coa/mx*100}%"></i><em style="width:${r.aid/mx*100}%"></em><span>Left to pay: ${money(r.net)} a year</span></div></div>`).join(""):`<p class="lead">No offers entered yet. When an aid letter arrives, type its numbers into that school's tracker in Schools and band.</p>`;
+ $("sSub").textContent=sub;$("sWon").textContent=money(won);
+ if(next){const days=Math.round((next.d-t0)/864e5);$("sNext").textContent=days===0?"Today":days+(days===1?" day":" days");$("sNextT").textContent=next.t}
+ else{$("sNext").textContent="Done";$("sNextT").textContent="no deadlines left"}
+ const word=x=>x.id.startsWith("s-")?(STAT.find(s=>s[0]===(x.status||"todo"))||[,"updated"])[1]+(x.status==="won"&&x.amount?" "+money(x.amount):""):x.id.startsWith("c-")?[x.app,x.mail&&"band email "+x.mail.toLowerCase(),x.aud&&"audition "+x.aud.toLowerCase(),x.coa&&"offer entered"].filter(Boolean).join(", ")||"tracker updated":x.id==="g-gpa"?"set to "+(x.gpa??"blank"):x.id==="essay"?"edited":(x.status==="done"?"Done":"Reopened");
+ const log=[...Object.values(S).filter(x=>x.at&&TITLE[x.id]).map(x=>({at:x.at,by:x.by,text:TITLE[x.id]+": "+word(x),note:x.note})),
+  ...V.map(v=>({at:v.at,by:v.by,text:(v.type==="file"?"Uploaded audition video: ":"Added video link: ")+v.label})),
+  ...C.map(c=>({at:c.at,by:c.by,text:"Added scholarship: "+c.name}))].filter(x=>x.at).sort((a,b)=>b.at-a.at).slice(0,20);
+ $("feed").innerHTML=log.length?log.map(x=>`<li><b>${esc(x.by||"Someone")}</b> · ${esc(x.text)}${x.note?` — <i>${esc(x.note)}</i>`:""}<br><small>${new Date(x.at).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</small></li>`).join(""):"<li>No updates yet. Tick the first step above.</li>";
+ applyFilter();
+}
+/* our own scholarships */
+function renderCustom(){
+ $("mineGrid").innerHTML=C.map(c=>{const u=safeUrl(c.url);return `<article class="sch" data-id="s-c-${esc(c.cid)}" data-s="todo"><div class="row"><span class="tag">Added by ${esc(c.by||"us")}</span></div><h3>${u?`<a href="${esc(u)}">${esc(c.name)}</a>`:esc(c.name)}</h3><div class="amt">${esc(c.amount||"Amount unknown")}</div><dl><dt>Deadline</dt><dd>${c.deadline?esc(fmt(pd(c.deadline))):"Not set"}</dd></dl><div class="row"><select class="st" aria-label="Status for ${esc(c.name)}">${STAT.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}</select><input class="won" type="number" min="0" step="50" inputmode="numeric" placeholder="$ won" aria-label="Amount won" hidden></div><div class="meta"></div><input class="note" placeholder="Note" aria-label="Note for ${esc(c.name)}"><button class="ghost" type="button" data-rm-c="${esc(c.cid)}">Remove</button></article>`}).join("");
+ C.forEach(c=>{TITLE["s-c-"+c.cid]=c.name;patch1("s-c-"+c.cid)});
+}
+$("addSch").addEventListener("submit",e=>{e.preventDefault();const name=$("nName").value.trim();if(!name)return;
+ const c={cid:uid(),name:name.slice(0,120),amount:$("nAmt").value.trim().slice(0,40),deadline:$("nDue").value,url:safeUrl($("nUrl").value.trim()),by:$("who").value,at:Date.now()};
+ if(mode!=="db"){needSignIn();return}
+ C=[...C,c];renderCustom();summary();e.target.reset();
+ put("custom",c.cid,c).catch(saveFail)});
+
+/* videos */
+function renderVideos(){
+ const list=[...V].sort((a,b)=>b.at-a.at);
+ $("vlist").innerHTML=list.length?list.map(v=>{const u=v.type==="file"?"":safeUrl(v.url);return `<div class="vid">${v.type==="file"?`<video controls preload="metadata" data-p="${esc(v.assetId)}"></video>`:""}<div class="in">${v.type==="file"?`<b>${esc(v.label)}</b>`:`<a class="link" href="${esc(u)}">${esc(v.label||"Video link")}</a><small>${esc(u)}</small>`}<small>${esc(v.by||"Someone")} · ${new Date(v.at).toLocaleDateString("en-US",{month:"short",day:"numeric"})}${v.size?" · "+(v.size/1048576).toFixed(1)+" MB":""}</small><button class="ghost" type="button" data-rm-v="${esc(v.vid)}">Remove</button></div></div>`}).join(""):`<p class="lead">No videos yet. Record scales, a chromatic scale and a prepared etude, then add the take here.</p>`;
+ signVideos();
+}
+function signVideos(){
+ const paths=V.filter(v=>v.type==="file").map(v=>v.assetId);if(!sb||mode!=="db"||!paths.length)return;
+ sb.storage.from("videos").createSignedUrls(paths,3600).then(({data})=>(data||[]).forEach(d=>{const el=[...document.querySelectorAll("video[data-p]")].find(x=>x.dataset.p===d.path);if(el&&d.signedUrl)el.src=d.signedUrl}));
+}
+function addVideo(v){if(mode!=="db"){needSignIn();return Promise.resolve()}V=[...V,v];renderVideos();summary();return put("videos",v.vid,v)}
+$("ylink").addEventListener("submit",e=>{e.preventDefault();const u=safeUrl($("yurl").value.trim());if(!u){$("vmsg").textContent="Links must start with https://";return}
+ addVideo({vid:uid(),type:"link",url:u,label:($("ylabel").value.trim()||"Audition video").slice(0,80),by:$("who").value,at:Date.now()}).catch(saveFail);e.target.reset()});
+$("upBtn").addEventListener("click",()=>{if(mode!=="db"){needSignIn();return}$("vfile").click()});
+$("vfile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const m=$("vmsg");
+ if(f.size>50*1048576){m.textContent=`This file is ${(f.size/1048576).toFixed(0)} MB; the limit is 50 MB. Trim it, or upload it to YouTube as unlisted and paste the link below.`;return}
+ m.textContent=`Uploading ${f.name}…`;
+ try{const path=uid()+"-"+f.name.replace(/[^\w.-]+/g,"_").slice(-60);const up=await sb.storage.from("videos").upload(path,f,{contentType:f.type||"video/mp4"});if(up.error)throw up.error;await addVideo({vid:uid(),type:"file",assetId:path,label:f.name.slice(0,80),size:f.size,by:$("who").value,at:Date.now()});m.textContent="Uploaded."}
+ catch(err){m.textContent=(err&&err.message)||"The upload didn't finish. Try again, or paste a YouTube link."}});
+const armed={};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-rm-v],[data-rm-c]");if(!b)return;const key=b.dataset.rmV?"v"+b.dataset.rmV:"c"+b.dataset.rmC;
+ if(!armed[key]){armed[key]=1;b.classList.add("arm");b.textContent="Tap again to remove";setTimeout(()=>{delete armed[key];if(b.isConnected){b.classList.remove("arm");b.textContent="Remove"}},4000);return}
+ delete armed[key];if(mode!=="db"){needSignIn();return}
+ if(b.dataset.rmV){const v=V.find(x=>x.vid===b.dataset.rmV);V=V.filter(x=>x!==v);renderVideos();summary();
+  del("videos",v.vid).catch(saveFail);if(v.type==="file")sb.storage.from("videos").remove([v.assetId])}
+ else{const id=b.dataset.rmC;C=C.filter(x=>x.cid!==id);renderCustom();summary();del("custom",id).catch(saveFail)}});
+
+function all(){Object.keys(TITLE).forEach(patch1);summary()}
+renderVideos();
+all();
+/* Supabase: sign-in, loading, live updates */
+const put=(t,id,data)=>sb.from(t).upsert({id,data,updated_at:new Date().toISOString()}).then(r=>{if(r.error)throw r.error});
+const del=(t,id)=>sb.from(t).delete().eq("id",id).then(r=>{if(r.error)throw r.error});
+function saveFail(){banner("That change didn't save. Check your connection, or ask the site owner to add your email to the members list (README step 4).");load()}
+function needSignIn(){banner("Sign in first to save changes.");$("signin").hidden=false;$("em").focus()}
+async function load(){
+ const res=await Promise.all(["items","custom","videos"].map(t=>sb.from(t).select("id,data")));
+ const bad=res.find(r=>r.error);if(bad){banner("Couldn't load saved progress: "+bad.error.message);return}
+ Object.keys(S).forEach(k=>delete S[k]);
+ res[0].data.forEach(r=>{S[r.id]={...r.data,id:r.id}});
+ C=res[1].data.map(r=>r.data).filter(x=>x&&x.cid).sort((a,b)=>a.at-b.at);
+ V=res[2].data.map(r=>r.data).filter(x=>x&&x.vid);
+ renderCustom();renderVideos();all();
+}
+function soon(){clearTimeout(reloadT);reloadT=setTimeout(load,400)}
+async function setUser(u){
+ const a=$("acct");a.textContent="";
+ if(!u){mode="out";$("signin").hidden=false;banner("Sign in with your email to see and save progress. Only emails on the members list can get in.");return}
+ mode="db";$("signin").hidden=true;banner("");
+ const who=document.createElement("span");who.textContent="Signed in as "+u.email;
+ const out=document.createElement("button");out.className="ghost";out.type="button";out.textContent="Sign out";out.onclick=()=>sb.auth.signOut();
+ a.append(who,out);
+ const m=await sb.from("members").select("email");
+ if(!m.error&&!m.data.length){mode="out";banner("This email isn't on the members list yet, so nothing will load or save. The site owner adds it in Supabase (README step 4).");return}
+ await load();
+ if(!subscribed){subscribed=true;sb.channel("hub").on("postgres_changes",{event:"*",schema:"public"},soon).subscribe()}
+}
+$("signin").addEventListener("submit",async e=>{e.preventDefault();const email=$("em").value.trim();if(!email)return;
+ const r=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
+ banner(r.error?"Couldn't send the link: "+r.error.message:"Check "+email+" for a sign-in link, then open it on this device.")});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&mode==="db")soon()});
+(async()=>{
+ const cfg=window.HUB_CONFIG||{};
+ if(!cfg.url||!cfg.anonKey||cfg.url.includes("YOUR-")){mode="out";banner("Setup needed: put your Supabase project URL and anon key in config.js (README step 3). Until then nothing saves.");return}
+ if(!window.supabase){mode="out";banner("Couldn't load the database library. Check your connection and reload.");return}
+ sb=window.supabase.createClient(cfg.url,cfg.anonKey);
+ const {data}=await sb.auth.getSession();
+ await setUser(data.session?data.session.user:null);
+ sb.auth.onAuthStateChange((ev,session)=>{if(ev==="SIGNED_IN"||ev==="SIGNED_OUT")setUser(session?session.user:null)});
+})();
+}
+</script>
+</body>
+</html>
