@@ -1,6 +1,6 @@
 # Road to Fall 2027
 
-A college, scholarship and marching band tracker. The site is a single page (`index.html`) served by GitHub Pages. Progress, notes, the essay and audition videos are saved in a free Supabase database that only signed-in members can read or change.
+A college, scholarship and marching band tracker. The site is a single page (`index.html`) served by GitHub Pages. Progress, notes, cheers, the essay and audition videos are saved in a free Supabase database that only signed-in members can read or change.
 
 **What's public and what's private.** Anyone with the link can see the page itself: the timeline, scholarship list, school contacts and email templates. Everything you type in (checkmarks, notes, GPA, aid offers, the essay, videos) lives in Supabase and only shows after a member signs in. Don't type private details into the page's code files, because the code is public.
 
@@ -23,13 +23,18 @@ A college, scholarship and marching band tracker. The site is a single page (`in
 The anon key is designed to be public. Never paste the **service_role** key anywhere in this repository.
 
 ### 4. Add who can sign in
-In Supabase **SQL Editor**, run this with your real emails:
+In Supabase **SQL Editor**, run this with your real emails. Editors can change progress; viewers (like Mom) can see everything and send cheers, but can't change anything by accident.
 
 ```sql
-insert into public.members (email) values ('your-email@example.com'), ('his-email@example.com');
+insert into public.members (email, role) values
+  ('his-email@example.com', 'editor'),
+  ('your-email@example.com', 'editor'),
+  ('moms-email@example.com', 'viewer');
 ```
 
-Run it again any time to add someone. To remove someone: `delete from public.members where email = 'their-email@example.com';`
+To add someone later, run the same line with just their email and role. To make someone an editor: `update public.members set role = 'editor' where email = 'their-email@example.com';` To remove someone: `delete from public.members where email = 'their-email@example.com';`
+
+**Already ran an older `setup.sql`?** Run the new one again. It keeps everything saved and adds viewers and cheers.
 
 ### 5. Tell Supabase where the site lives
 1. In Supabase, open **Authentication** → **URL Configuration**.
@@ -37,7 +42,13 @@ Run it again any time to add someone. To remove someone: `delete from public.mem
 3. Add the same address under **Redirect URLs** and save.
 
 ### 6. Sign in
-Open the site, type your email, and click the link Supabase emails you. Open the link on the same device. Pick **Student** or **Family** in "Updating as" so the activity feed shows who did what.
+Open the site, type your email, and click the link Supabase emails you. Open the link on the same device. Type your name in **Your name** (for example "Mom") so the activity feed and cheers show who did what.
+
+### The game
+- **The marcher** stands at his yard line: how far he's gotten through the timeline steps. Hold **Back** / **Forward** (or use the arrow keys on the field) to march; stop on a dot to see that step and tick it off. Tap a dot to march straight to it. **My yard line** brings him back.
+- **Uniform** dresses him in a school's colors. **Sound** turns on a little trombone fanfare when something gets done.
+- **Badges and rank** (Rookie → Marcher → Squad leader → Section leader → Drum major) come from real progress: FAFSA filed, first email out, audition done, first scholarship won, and so on.
+- **Cheers** from the family pop up in the stands above the field.
 
 ## Good to know
 - **Free Supabase projects pause after about a week with no visits.** If the site stops loading progress, open the Supabase dashboard and click **Restore**. Nothing is lost.

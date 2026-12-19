@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Road to Fall 2027</title>
-<meta name="description" content="A shared college and scholarship tracker for a high school senior heading to an HBCU with a marching band. A timeline drawn as a marching field runs from December to move-in day; tasks, scholarships, band auditions and documents can be ticked off, given a status and a note, and everyone with access sees the same progress and an activity feed. Audition videos can be uploaded or linked, each school has an application and audition tracker, and aid offers are compared as bars of what is left to pay. Also called a college application dashboard, scholarship tracker or senior year checklist.">
+<meta name="description" content="A marching-band game layer: a trombone player marches down a football-field timeline, earns badges and ranks, and family cheer from the stands. A shared college and scholarship tracker for a high school senior heading to an HBCU with a marching band. A timeline drawn as a marching field runs from December to move-in day; tasks, scholarships, band auditions and documents can be ticked off, given a status and a note, and everyone with access sees the same progress and an activity feed. Audition videos can be uploaded or linked, each school has an application and audition tracker, and aid offers are compared as bars of what is left to pay. Also called a college application dashboard, scholarship tracker or senior year checklist.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -28,7 +28,7 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 .hero .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-end}
 .hero p.sub{margin:8px 0 0;font-size:18px;max-width:60ch;font-weight:500}
 .who{display:flex;gap:8px;align-items:center;font-weight:600}
-.who select{background:#fff;color:#1d0f04;border:2px solid #1d0f04;border-radius:10px;padding:8px 10px;min-height:44px}
+.who input,.who select{background:#fff;color:#1d0f04;border:2px solid #1d0f04;border-radius:10px;padding:8px 10px;min-height:44px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}
 .stat{background:rgba(255,255,255,.22);border-radius:14px;padding:12px 14px}
 .stat b{display:block;font-family:"Alfa Slab One",serif;font-weight:400;font-size:clamp(24px,4vw,36px);line-height:1.1}
@@ -37,7 +37,8 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 
 /* field */
 .field{background:#1f7a3a;background-image:repeating-linear-gradient(90deg,#1f7a3a 0 50%,#238443 50% 100%);background-size:22.22% 100%;color:#fff;padding:18px 0 26px;border-top:6px solid #fff;border-bottom:6px solid #fff}
-.track{position:relative;height:150px;margin:0 6px}
+.track{position:relative;height:210px;margin:0 6px;outline:none}
+.track:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:8px}
 .yard{position:absolute;top:0;bottom:22px;border-left:3px solid rgba(255,255,255,.85)}
 .yard span{position:absolute;bottom:-24px;left:-30px;width:60px;text-align:center;font-weight:700;font-size:13px}
 .dot{position:absolute;width:18px;height:18px;margin-left:-9px;border-radius:50%;border:3px solid #fff;background:#163a9c;cursor:pointer;padding:0}
@@ -143,6 +144,41 @@ pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);borde
 #essayText{width:100%;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card);font:16px/1.6 "Work Sans",sans-serif;margin-bottom:10px}
 #acct{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
 #signin{margin-top:16px}
+/* game layer */
+.stands{position:relative;height:96px;overflow:hidden;background-color:#2b2f3b;background-image:radial-gradient(circle at 50% 30%,#f26b1d 0 5px,transparent 6px),radial-gradient(circle at 50% 30%,#ffd166 0 5px,transparent 6px),radial-gradient(circle at 50% 30%,#8ecae6 0 5px,transparent 6px),linear-gradient(#3a4050 0 2px,transparent 2px);background-size:23px 20px,31px 24px,19px 22px,100% 24px;background-position:0 4px,9px 10px,4px 14px,0 0;border-top:6px solid #fff}
+.cheer{position:absolute;top:10px;max-width:min(230px,44vw);background:#fff;color:#1d0f04;border-radius:14px;padding:6px 12px;font-size:14px;font-weight:600;line-height:1.3;box-shadow:0 4px 12px rgba(0,0,0,.35);animation:pop .4s ease-out}
+.cheer small{display:block;font-weight:500;color:#5d5f68}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.marcher{position:absolute;bottom:30px;width:82px;height:88px;margin-left:-41px;z-index:3;pointer-events:none}
+.marcher svg{width:100%;height:100%;overflow:visible;display:block}
+.marcher.left svg{transform:scaleX(-1)}
+.leg{transform-box:fill-box;transform-origin:50% 0}
+.walk .leg1{animation:step .34s infinite alternate ease-in-out}.walk .leg2{animation:step .34s infinite alternate-reverse ease-in-out}
+@keyframes step{from{transform:rotate(-24deg)}to{transform:rotate(24deg)}}
+.walk .bodyg{animation:bob .17s infinite alternate}
+@keyframes bob{to{transform:translateY(-2px)}}
+.play .slide{animation:slide .28s 4 alternate ease-in-out}
+@keyframes slide{to{transform:translateX(9px)}}
+.mnote{position:absolute;bottom:104px;font-size:24px;color:var(--gold);text-shadow:0 1px 2px #000;animation:float 1.4s ease-out forwards;pointer-events:none;z-index:4}
+@keyframes float{to{transform:translate(var(--dx),-100px) rotate(20deg);opacity:0}}
+.pop{position:absolute;bottom:124px;transform:translateX(-50%);background:#fff;color:#1d0f04;border-radius:14px;padding:10px 12px;width:min(290px,84vw);box-shadow:0 8px 22px rgba(0,0,0,.35);z-index:5;display:grid;gap:8px}
+.pop .pt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.pop .pt b{display:block;font-size:15px}
+.pop .pt.ok b{text-decoration:line-through}
+.pop button{min-height:40px;padding:6px 12px}
+.pop .ghost{color:#1d0f04}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;font-weight:600}
+.ctrl button,.ctrl select,.ctrl input{min-height:44px;border-radius:10px;border:2px solid #fff;background:rgba(0,0,0,.28);color:#fff;padding:8px 12px;font-weight:700;cursor:pointer}
+.ctrl input{cursor:text;flex:1 1 220px;max-width:420px}
+.ctrl input::placeholder{color:#e4e4e4}
+.ctrl select option{color:#111}
+.ctrl button[aria-pressed=true]{background:var(--gold);color:#1d0f04}
+.rank{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:20px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.badge{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.22);border-radius:999px;padding:5px 12px 5px 5px;font-size:14px;font-weight:600;opacity:.6}
+.badge i{width:24px;height:24px;border-radius:50%;background:#7d8590;border:2px solid #fff;flex:none}
+.badge.got{opacity:1;background:rgba(0,0,0,.4)}.badge.got i{background:radial-gradient(circle at 35% 35%,#fff3b0,var(--gold) 55%,#c98d00)}
+@media(prefers-reduced-motion:reduce){.walk .leg1,.walk .leg2,.walk .bodyg,.play .slide,.mnote,.cheer{animation:none}}
 footer{background:var(--bluF);color:#fff;margin-top:48px;padding:28px 0;font-size:15px}
 footer a{color:var(--gold)}
 </style>
@@ -153,10 +189,10 @@ footer a{color:var(--gold)}
     <div class="top">
       <div>
         <h1>Road to Fall 2027</h1>
-        <p class="sub">HBCU scholarship and band hub for a trombone section leader. Sign in, tick things off, set each scholarship's status, and everyone on the team sees the same progress.</p>
+        <p class="sub">HBCU scholarship and band hub for a trombone section leader. March him down the field, tick things off, set each scholarship's status, and everyone on the team sees the same progress.</p>
       </div>
-      <label class="who">Updating as
-        <select id="who"><option>Student</option><option>Family</option></select>
+      <label class="who">Your name
+        <input id="who" maxlength="20" value="Family" autocomplete="nickname">
       </label>
     </div>
     <div class="stats">
@@ -166,10 +202,21 @@ footer a{color:var(--gold)}
       <div class="stat"><b id="sNext">–</b><span id="sNextT">next deadline</span></div>
     </div>
   </div>
+  <div class="stands" id="stands" aria-label="Cheers from the stands"></div>
   <div class="field" aria-label="Timeline field from December 2026 to August 2027">
     <div class="wrap">
-      <div class="track" id="track"></div>
-      <div class="endzone"><span>Kickoff: Dec 2026</span><span class="legend">Gold = done · Red = past due · Tap a dot to jump to it</span><span>End zone: Fall 2027</span></div>
+      <div class="track" id="track" tabindex="0" aria-label="Marching field. Press the left and right arrow keys to march; stop on a dot to see that step."></div>
+      <div class="endzone"><span>Kickoff: Dec 2026</span><span class="legend">Gold = done · Red = past due · Tap a dot to march there</span><span>End zone: Fall 2027</span></div>
+      <div class="ctrl">
+        <button type="button" id="mL" aria-label="March back">&#9664; Back</button>
+        <button type="button" id="mR" aria-label="March forward">Forward &#9654;</button>
+        <button type="button" id="mHome">My yard line</button>
+        <label data-id="avatar">Uniform <select id="uni" data-k="school" data-d="vsu"><option value="vsu">Virginia State</option><option value="tsu">Texas Southern</option><option value="stillman">Stillman</option><option value="classic">Classic white</option></select></label>
+        <button type="button" id="snd" aria-pressed="false">Sound</button>
+        <span id="rankLine"></span>
+      </div>
+      <div class="badges" id="badges"></div>
+      <form class="ctrl" id="cheerForm"><input id="cheerIn" maxlength="80" placeholder="Send him a cheer from the stands" aria-label="Cheer message"><button>Send cheer</button></form>
     </div>
   </div>
 </div>
@@ -353,7 +400,7 @@ const money=n=>"$"+Math.round(n).toLocaleString("en-US");
 const S={};
 const TITLE={};
 TASKS.forEach(t=>TITLE["t-"+t[0]]=t[2]);SCH.forEach(s=>TITLE["s-"+s[0]]=s[2]);DOCS.forEach((d,i)=>TITLE["d-"+i]=d);
-let mode="out",filter="all",C=[],V=[],sb=null,subscribed=false,reloadT=null;
+let mode="out",filter="all",C=[],V=[],CH=[],sb=null,subscribed=false,reloadT=null;
 const FLOOR={dell:2.4,cnow:2.5,uncfno:2.5,naacp:2.5,tmcfcoke:2.5,dst:2.75};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
@@ -374,7 +421,97 @@ let yards="";for(let m=0;m<9;m++){const d=new Date(2026,11+m,1);yards+=`<div cla
 const rowsY={};
 const dots=TASKS.map(t=>{const p=pos(pd(t[1]));const k=Math.round(p);rowsY[k]=(rowsY[k]||0)+1;return `<button class="dot" data-id="t-${t[0]}" title="${esc(t[2])}" aria-label="${esc(t[2])}" style="left:${p}%;top:${10+(rowsY[k]-1)*22}px"></button>`}).join("");
 $("track").innerHTML=yards+`<div class="fill" id="fill" style="width:0"></div>`+dots+`<div class="now" style="left:${pos(today())}%"><b>Today</b></div>`;
-$("track").addEventListener("click",e=>{const b=e.target.closest(".dot");if(!b)return;const el=$(b.dataset.id);el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600)});
+/* the marcher */
+const UNI={vsu:["#f26b1d","#163a9c"],tsu:["#7a1e2c","#a7a9ac"],stillman:["#1f3a93","#f2b705"],classic:["#f6f6f6","#c9a227"]};
+const SPRITE=`<svg viewBox="0 0 64 68" aria-hidden="true"><g class="bodyg">
+<path d="M27 1c4 0 6 3 6 8h-6z" fill="var(--a)"/>
+<rect x="22" y="8" width="14" height="12" rx="2" fill="var(--u)" stroke="#111"/>
+<rect x="20" y="19" width="18" height="3" rx="1.5" fill="#111"/>
+<circle cx="29" cy="26" r="5.5" fill="#7a4a2a"/>
+<rect x="22" y="32" width="14" height="17" rx="3" fill="var(--u)" stroke="#111"/>
+<path d="M23 33l12 14" stroke="var(--a)" stroke-width="3"/>
+<path d="M32 24h12" stroke="#e6b422" stroke-width="2"/>
+<path d="M44 21l13-7v22l-13-7z" fill="#e6b422" stroke="#a87b0a"/>
+<g class="slide"><path d="M33 29h26M33 32h26M59 29v3" stroke="#e6b422" stroke-width="2" fill="none"/></g>
+<path d="M30 36l6-5M31 40l14-8" stroke="#7a4a2a" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g class="leg leg1"><rect x="23" y="48" width="5" height="14" rx="2" fill="#1b1b1b"/><rect x="22" y="61" width="9" height="4" rx="2" fill="#000"/></g>
+<g class="leg leg2"><rect x="30" y="48" width="5" height="14" rx="2" fill="#1b1b1b"/><rect x="29" y="61" width="9" height="4" rx="2" fill="#000"/></g>
+</svg>`;
+$("track").insertAdjacentHTML("beforeend",`<div class="marcher" id="mar">${SPRITE}</div><div class="pop" id="pop" hidden></div>`);
+const mar=$("mar"),pop=$("pop"),RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const TP=TASKS.map(t=>({id:"t-"+t[0],p:pos(pd(t[1])),t}));
+let mx=2,free=false,dir=0,raf=0,last=0,goal=null,sound=false;
+try{sound=localStorage.getItem("hub:snd")==="1"}catch(e){}
+$("snd").setAttribute("aria-pressed",sound);
+const doneN=()=>TASKS.filter(t=>(S["t-"+t[0]]||{}).status==="done").length;
+const homePos=()=>Math.max(2,Math.min(98,doneN()/TASKS.length*100));
+function place(){mar.style.left=mx+"%";updatePop()}
+function tick(ts){const dt=Math.min(50,ts-(last||ts));last=ts;let d=dir;
+ if(goal!==null&&!dir){d=Math.sign(goal-mx);if(Math.abs(goal-mx)<0.6){mx=goal;goal=null;d=0}}
+ if(d){mx=Math.max(0,Math.min(100,mx+d*dt*0.022));mar.classList.toggle("left",d<0);mar.classList.add("walk");place();raf=requestAnimationFrame(tick)}
+ else{mar.classList.remove("walk");raf=0;last=0;place()}}
+function go(){if(!raf){last=0;raf=requestAnimationFrame(tick)}}
+function walkTo(p){goal=p;if(RM){mx=p;goal=null;place();return}go()}
+let popKey="";
+function updatePop(){
+ let n=null,b=2.5;TP.forEach(x=>{const d=Math.abs(x.p-mx);if(d<b){b=d;n=x}});
+ if(!n){pop.hidden=true;popKey="";return}
+ const here=TP.filter(x=>Math.abs(x.p-n.p)<0.5);
+ const key=here.map(x=>x.id+((S[x.id]||{}).status||"")).join();
+ if(key!==popKey){popKey=key;pop.innerHTML=here.map(x=>{const ok=(S[x.id]||{}).status==="done";return `<div class="pt${ok?" ok":""}"><div><b>${esc(x.t[2])}</b>Due ${fmt(pd(x.t[1]))}${ok?" · done":""}</div><div class="row"><button type="button" class="copy" data-pt="${x.id}">${ok?"Undo":"Done"}</button><button type="button" class="ghost" data-pd="${x.id}">More</button></div></div>`}).join("")}
+ pop.hidden=false;pop.style.left=Math.max(16,Math.min(84,mx))+"%"}
+function hold(btn,d){
+ btn.addEventListener("pointerdown",e=>{e.preventDefault();free=true;goal=null;dir=d;go()});
+ for(const ev of["pointerup","pointerleave","pointercancel"])btn.addEventListener(ev,()=>{dir=0});
+ btn.addEventListener("click",e=>{if(e.detail===0){free=true;walkTo(Math.max(0,Math.min(100,mx+d*5)))}})}
+hold($("mL"),-1);hold($("mR"),1);
+$("mHome").addEventListener("click",()=>{free=false;walkTo(homePos())});
+$("track").addEventListener("keydown",e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;e.preventDefault();if(dir!==d){free=true;goal=null;dir=d;go()}});
+$("track").addEventListener("keyup",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft")dir=0});
+$("track").addEventListener("click",e=>{
+ const dot=e.target.closest(".dot");if(dot){const t=TP.find(x=>x.id===dot.dataset.id);free=true;walkTo(t.p);return}
+ const pt=e.target.closest("[data-pt]");if(pt){const id=pt.dataset.pt;save(id,{status:(S[id]||{}).status==="done"?"todo":"done"});return}
+ const pm=e.target.closest("[data-pd]");if(pm){const el=$(pm.dataset.pd);el.scrollIntoView({behavior:RM?"auto":"smooth",block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600)}});
+$("snd").addEventListener("click",()=>{sound=!sound;$("snd").setAttribute("aria-pressed",sound);try{localStorage.setItem("hub:snd",sound?"1":"0")}catch(e){}if(sound)toot()});
+let ac=null;
+function toot(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;
+ [[233,0,.16],[294,.18,.16],[349,.36,.55]].forEach(([f,d,len])=>{const o=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();o.type="sawtooth";lp.type="lowpass";lp.frequency.value=1300;
+  o.frequency.setValueAtTime(f*.93,t+d);o.frequency.linearRampToValueAtTime(f,t+d+.08);g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.16,t+d+.04);g.gain.linearRampToValueAtTime(0,t+d+len);
+  o.connect(lp).connect(g).connect(ac.destination);o.start(t+d);o.stop(t+d+len+.05)})}catch(e){}}
+function celebrate(){
+ mar.classList.remove("play");void mar.offsetWidth;mar.classList.add("play");setTimeout(()=>mar.classList.remove("play"),1300);
+ if(!RM)for(let i=0;i<6;i++){const n=document.createElement("span");n.className="mnote";n.textContent=i%2?"♪":"♫";n.style.left=mx+"%";n.style.setProperty("--dx",(i-2.5)*16+"px");n.style.animationDelay=i*90+"ms";$("track").append(n);setTimeout(()=>n.remove(),1900)}
+ if(sound)toot()}
+const anySch=f=>[...SCH.map(x=>"s-"+x[0]),...C.map(c=>"s-c-"+c.cid)].some(id=>f(S[id]||{}));
+const schoolAny=f=>SCHOOLS.some((x,i)=>f(S["c-"+i]||{},i));
+const isDone=id=>(S[id]||{}).status==="done";
+const BADGES=[
+ ["Admitted",()=>schoolAny((x,i)=>(x.app||(i===0?"Admitted":""))==="Admitted")],
+ ["FAFSA filed",()=>isDone("t-fafsa")],
+ ["First email out",()=>isDone("t-emails")||schoolAny(x=>x.mail&&x.mail!=="Not sent")],
+ ["Video in the can",()=>V.length>0||isDone("t-video")],
+ ["Essay drafted",()=>!!(S.essay&&S.essay.text)],
+ ["First application in",()=>anySch(x=>x.status==="submitted"||x.status==="won")],
+ ["Audition done",()=>isDone("t-vsuaud")||isDone("t-tsuaud")||schoolAny(x=>x.aud==="Done"||x.aud==="Offer received")],
+ ["First scholarship won",()=>anySch(x=>x.status==="won")],
+ ["Halftime",()=>doneN()>=TASKS.length/2],
+ ["Offers compared",()=>SCHOOLS.filter((x,i)=>Number((S["c-"+i]||{}).coa)>0).length>=2],
+ ["End zone",()=>doneN()===TASKS.length]];
+const RANKS=["Rookie","Rookie","Marcher","Marcher","Squad leader","Squad leader","Section leader","Section leader","Section leader","Drum major"];
+function game(){
+ const u=UNI[(S.avatar||{}).school]||UNI.vsu;mar.style.setProperty("--u",u[0]);mar.style.setProperty("--a",u[1]);
+ const got=BADGES.map(b=>[b[0],b[1]()]);const n=got.filter(b=>b[1]).length;
+ $("badges").innerHTML=got.map(([l,ok])=>`<span class="badge${ok?" got":""}" title="${ok?"Earned":"Not yet"}"><i></i>${l}</span>`).join("");
+ $("rankLine").innerHTML=`<span class="rank">${RANKS[Math.min(n,RANKS.length-1)]}</span> · ${Math.round(homePos())} yards · ${n}/${BADGES.length} badges`;
+ popKey="";if(!free)walkTo(homePos());else updatePop()}
+function renderCheers(){
+ const list=[...CH].sort((a,b)=>b.at-a.at).slice(0,4);
+ $("stands").innerHTML=list.length?list.map((c,i)=>`<div class="cheer" style="left:${3+i*24}%">${esc(c.text)}<small>${esc(c.by||"Someone")}</small></div>`).join(""):`<div class="cheer" style="left:3%">The stands are waiting<small>Send the first cheer below the field</small></div>`}
+renderCheers();
+$("cheerForm").addEventListener("submit",e=>{e.preventDefault();const t=$("cheerIn").value.trim();if(!t)return;if(mode==="out"){needSignIn();return}
+ const c={cid:uid(),text:t.slice(0,80),by:$("who").value,at:Date.now()};CH=[...CH,c];renderCheers();summary();e.target.reset();
+ sb.from("cheers").insert({id:c.cid,data:c}).then(r=>{if(r.error)saveFail()})});
 
 /* scholarships */
 $("filters").innerHTML=[["all","All"],["open","Open to him"],["soon","Expected to open"],["reach","Reach"],["active","In progress"],["won","Won"]].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${k==="all"}">${l}</button>`).join("");
@@ -395,7 +532,7 @@ function copyText(t,b){const o=b.textContent;navigator.clipboard.writeText(t).th
 $("docList").innerHTML=DOCS.map((d,i)=>`<li class="item" data-id="d-${i}"><button class="tick" aria-label="Mark gathered: ${esc(d)}" aria-pressed="false"></button><div><div class="t">${esc(d)}</div><div class="meta"></div></div></li>`).join("");
 
 /* essay */
-$("essayText").dataset.d=ESSAY;TITLE["essay"]="Essay";
+$("essayText").dataset.d=ESSAY;TITLE["essay"]="Essay";TITLE["avatar"]="Uniform";
 $("copyEssay").addEventListener("click",e=>copyText($("essayText").value,e.target));
 
 /* interactions */
@@ -410,7 +547,7 @@ document.addEventListener("input",e=>{if(!e.target.classList.contains("note"))re
 function save(id,patch){
  const cur={...(S[id]||{}),...patch,id,by:$("who").value,at:Date.now()};
  if(mode!=="db"){needSignIn();patch1(id);summary();return}
- S[id]=cur;patch1(id);summary();
+ S[id]=cur;patch1(id);summary();if(["done","submitted","won"].includes(patch.status))celebrate();
  put("items",id,cur).catch(saveFail);
 }
 function patch1(id){
@@ -441,12 +578,13 @@ function summary(){
  $("sSub").textContent=sub;$("sWon").textContent=money(won);
  if(next){const days=Math.round((next.d-t0)/864e5);$("sNext").textContent=days===0?"Today":days+(days===1?" day":" days");$("sNextT").textContent=next.t}
  else{$("sNext").textContent="Done";$("sNextT").textContent="no deadlines left"}
- const word=x=>x.id.startsWith("s-")?(STAT.find(s=>s[0]===(x.status||"todo"))||[,"updated"])[1]+(x.status==="won"&&x.amount?" "+money(x.amount):""):x.id.startsWith("c-")?[x.app,x.mail&&"band email "+x.mail.toLowerCase(),x.aud&&"audition "+x.aud.toLowerCase(),x.coa&&"offer entered"].filter(Boolean).join(", ")||"tracker updated":x.id==="g-gpa"?"set to "+(x.gpa??"blank"):x.id==="essay"?"edited":(x.status==="done"?"Done":"Reopened");
+ const word=x=>x.id.startsWith("s-")?(STAT.find(s=>s[0]===(x.status||"todo"))||[,"updated"])[1]+(x.status==="won"&&x.amount?" "+money(x.amount):""):x.id.startsWith("c-")?[x.app,x.mail&&"band email "+x.mail.toLowerCase(),x.aud&&"audition "+x.aud.toLowerCase(),x.coa&&"offer entered"].filter(Boolean).join(", ")||"tracker updated":x.id==="g-gpa"?"set to "+(x.gpa??"blank"):x.id==="essay"?"edited":x.id==="avatar"?"switched uniform":(x.status==="done"?"Done":"Reopened");
  const log=[...Object.values(S).filter(x=>x.at&&TITLE[x.id]).map(x=>({at:x.at,by:x.by,text:TITLE[x.id]+": "+word(x),note:x.note})),
   ...V.map(v=>({at:v.at,by:v.by,text:(v.type==="file"?"Uploaded audition video: ":"Added video link: ")+v.label})),
-  ...C.map(c=>({at:c.at,by:c.by,text:"Added scholarship: "+c.name}))].filter(x=>x.at).sort((a,b)=>b.at-a.at).slice(0,20);
+  ...C.map(c=>({at:c.at,by:c.by,text:"Added scholarship: "+c.name})),...CH.map(c=>({at:c.at,by:c.by,text:"Cheer: "+c.text}))].filter(x=>x.at).sort((a,b)=>b.at-a.at).slice(0,20);
  $("feed").innerHTML=log.length?log.map(x=>`<li><b>${esc(x.by||"Someone")}</b> · ${esc(x.text)}${x.note?` — <i>${esc(x.note)}</i>`:""}<br><small>${new Date(x.at).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</small></li>`).join(""):"<li>No updates yet. Tick the first step above.</li>";
  applyFilter();
+ game();
 }
 /* our own scholarships */
 function renderCustom(){
@@ -466,7 +604,7 @@ function renderVideos(){
  signVideos();
 }
 function signVideos(){
- const paths=V.filter(v=>v.type==="file").map(v=>v.assetId);if(!sb||mode!=="db"||!paths.length)return;
+ const paths=V.filter(v=>v.type==="file").map(v=>v.assetId);if(!sb||mode==="out"||!paths.length)return;
  sb.storage.from("videos").createSignedUrls(paths,3600).then(({data})=>(data||[]).forEach(d=>{const el=[...document.querySelectorAll("video[data-p]")].find(x=>x.dataset.p===d.path);if(el&&d.signedUrl)el.src=d.signedUrl}));
 }
 function addVideo(v){if(mode!=="db"){needSignIn();return Promise.resolve()}V=[...V,v];renderVideos();summary();return put("videos",v.vid,v)}
@@ -493,7 +631,7 @@ all();
 const put=(t,id,data)=>sb.from(t).upsert({id,data,updated_at:new Date().toISOString()}).then(r=>{if(r.error)throw r.error});
 const del=(t,id)=>sb.from(t).delete().eq("id",id).then(r=>{if(r.error)throw r.error});
 function saveFail(){banner("That change didn't save. Check your connection, or ask the site owner to add your email to the members list (README step 4).");load()}
-function needSignIn(){banner("Sign in first to save changes.");$("signin").hidden=false;$("em").focus()}
+function needSignIn(){if(mode==="view"){banner("You're in watch mode: you can see everything and send cheers, but only editors change his progress.");return}banner("Sign in first to save changes.");$("signin").hidden=false;$("em").focus()}
 async function load(){
  const res=await Promise.all(["items","custom","videos"].map(t=>sb.from(t).select("id,data")));
  const bad=res.find(r=>r.error);if(bad){banner("Couldn't load saved progress: "+bad.error.message);return}
@@ -502,6 +640,7 @@ async function load(){
  C=res[1].data.map(r=>r.data).filter(x=>x&&x.cid).sort((a,b)=>a.at-b.at);
  V=res[2].data.map(r=>r.data).filter(x=>x&&x.vid);
  renderCustom();renderVideos();all();
+ const ch=await sb.from("cheers").select("id,data");CH=ch.error?[]:ch.data.map(r=>r.data).filter(x=>x&&x.cid);renderCheers();summary();
 }
 function soon(){clearTimeout(reloadT);reloadT=setTimeout(load,400)}
 async function setUser(u){
@@ -511,15 +650,16 @@ async function setUser(u){
  const who=document.createElement("span");who.textContent="Signed in as "+u.email;
  const out=document.createElement("button");out.className="ghost";out.type="button";out.textContent="Sign out";out.onclick=()=>sb.auth.signOut();
  a.append(who,out);
- const m=await sb.from("members").select("email");
+ const m=await sb.from("members").select("email,role");
  if(!m.error&&!m.data.length){mode="out";banner("This email isn't on the members list yet, so nothing will load or save. The site owner adds it in Supabase (README step 4).");return}
+ if(!m.error&&m.data[0]&&m.data[0].role==="viewer"){mode="view";banner("Welcome! You're in watch mode: follow his progress and send cheers from the stands.")}
  await load();
  if(!subscribed){subscribed=true;sb.channel("hub").on("postgres_changes",{event:"*",schema:"public"},soon).subscribe()}
 }
 $("signin").addEventListener("submit",async e=>{e.preventDefault();const email=$("em").value.trim();if(!email)return;
  const r=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
  banner(r.error?"Couldn't send the link: "+r.error.message:"Check "+email+" for a sign-in link, then open it on this device.")});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&mode==="db")soon()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&mode!=="out")soon()});
 (async()=>{
  const cfg=window.HUB_CONFIG||{};
  if(!cfg.url||!cfg.anonKey||cfg.url.includes("YOUR-")){mode="out";banner("Setup needed: put your Supabase project URL and anon key in config.js (README step 3). Until then nothing saves.");return}
